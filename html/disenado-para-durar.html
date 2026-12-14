@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="es" id="exe-page-mxdtac8r-9ujd3ec2q">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="eXeLearning v4.0.6">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="exe-pass-score" content="5">
+<link rel="license" type="text/html" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+<title>Diseñado para durar | EcoTech Challenge</title>
+<link rel="icon" type="image/x-icon" href="../libs/favicon.ico">
+<meta name="description" content="¿Está viejo o está desaprovechado?
+¿Le puede servir a alguien?
+¿Uno nuevo es mejor?">
+<script>document.querySelector("html").classList.add("js");</script><script src="../libs/jquery/jquery.min.js"> </script><script src="../libs/common_i18n.js"> </script><script src="../libs/common.js"> </script><script src="../libs/exe_export.js"> </script><script src="../libs/bootstrap/bootstrap.bundle.min.js"> </script><link rel="stylesheet" href="../libs/bootstrap/bootstrap.min.css">
+<script src="../idevices/text/text.js"></script><link rel="stylesheet" href="../idevices/text/text.css">
+<script src="../idevices/form/form.js"></script><link rel="stylesheet" href="../idevices/form/form.css">
+<script src="../libs/exe_atools/exe_atools.js"> </script><link rel="stylesheet" href="../libs/exe_atools/exe_atools.css">
+<link rel="stylesheet" href="../content/css/base.css"><script src="../theme/style.js"> </script><link rel="stylesheet" href="../theme/style.css">
+
+<style>
+.eco-panel {
+  background: #102F29;
+  color: #FFFFFF;
+  padding: 22px;
+  border-radius: 16px;
+  margin: 20px 0;
+}
+.eco-panel h2, .eco-panel h3 {
+  color: #FFFFFF;
+}
+.eco-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+}
+.eco-stat {
+  background: #21483D;
+  padding: 14px;
+  border-radius: 10px;
+}
+.eco-stat strong {
+  display: block;
+  font-size: 26px;
+  color: #A7F3D0;
+}
+.eco-stat span {
+  font-size: 15px;
+}
+.eco-lots {
+  border: 0;
+  padding: 0;
+  margin: 20px 0;
+  min-width: 0;
+}
+.eco-lot {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 15px;
+  margin: 10px 0;
+  background: #F0F7F2;
+  color: #1F2937;
+  border: 1px solid #B6CFC0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.eco-lot input {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  accent-color: #166534;
+}
+.eco-lot input:focus-visible,
+.eco-reset:focus-visible {
+  outline: 3px solid #1D4ED8;
+  outline-offset: 3px;
+}
+.eco-destination {
+  display: block;
+  font-size: 15px;
+  margin-top: 5px;
+}
+.eco-feedback {
+  padding: 18px;
+  background: #F0F7F2;
+  color: #1F2937;
+  border-left: 5px solid #166534;
+  border-radius: 8px;
+  margin: 15px 0;
+}
+.eco-reset {
+  background: #166534;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  font-size: 16px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.eco-over {
+  color: #FCA5A5 !important;
+}
+</style>
+
+<script>
+(function () {
+  "use strict";
+
+  const KEY = "ecotech-challenge-final-v1";
+  const BUDGET = 330;
+
+  const lots = [
+    {
+      id: "A", cost: 130, units: 2,
+      name: "Actualizar dos portátiles con SSD",
+      destination: "Recursos escolares"
+    },
+    {
+      id: "B", cost: 60, units: 2,
+      name: "Acondicionar dos ordenadores",
+      destination: "Alfabetización digital"
+    },
+    {
+      id: "C", cost: 90, units: 2,
+      name: "Sustituir las baterías de dos móviles",
+      destination: "Banco de móviles educativos"
+    },
+    {
+      id: "D", cost: 10, units: 1,
+      name: "Reutilizar un móvil como cámara",
+      destination: "Proyecto de fotografía"
+    },
+    {
+      id: "E", cost: 100, units: 1,
+      name: "Reparar la pantalla de una tablet",
+      destination: "Accesibilidad digital"
+    },
+    {
+      id: "F", cost: 0, units: 0,
+      name: "Entregar el portátil irrecuperable",
+      destination: "Recogida autorizada de RAEE"
+    }
+  ];
+
+  let selected = [];
+  let storageAvailable = true;
+
+  function load() {
+    try {
+      const saved = JSON.parse(
+        sessionStorage.getItem(KEY) || "[]"
+      );
+      selected = Array.isArray(saved)
+        ? lots.filter(l => saved.includes(l.id))
+              .map(l => l.id)
+        : [];
+    } catch (e) {
+      selected = [];
+      storageAvailable = false;
+    }
+  }
+
+  function save() {
+    try {
+      sessionStorage.setItem(
+        KEY, JSON.stringify(selected)
+      );
+    } catch (e) {
+      storageAvailable = false;
+    }
+  }
+
+  function calculate() {
+    const active = lots.filter(
+      l => selected.includes(l.id)
+    );
+
+    const cost = active.reduce(
+      (sum, l) => sum + l.cost, 0
+    );
+
+    const recovered = active.reduce(
+      (sum, l) => sum + l.units, 0
+    );
+
+    const priority = ["A", "B", "D"].filter(
+      id => selected.includes(id)
+    ).length;
+
+    const extra = ["C", "E"].filter(
+      id => selected.includes(id)
+    ).length;
+
+    const raee = selected.includes("F");
+
+    return {
+      cost,
+      remaining: BUDGET - cost,
+      recovered,
+      percentage: recovered / 8 * 100,
+      priority,
+      extra,
+      raee,
+      postponed: 8 - recovered,
+      valid: cost <= BUDGET &&
+             priority === 3 && raee
+    };
+  }
+
+  function render() {
+    const root = document.getElementById(
+      "ecotech-simulador"
+    );
+
+    if (!root || root.dataset.ready) return;
+    root.dataset.ready = "true";
+
+    load();
+
+    root.innerHTML = `
+      <div class="eco-panel">
+        <h2>Centro de control</h2>
+        <div class="eco-grid">
+          <div class="eco-stat">
+            <span>Presupuesto restante</span>
+            <strong id="eco-remaining">330 €</strong>
+          </div>
+          <div class="eco-stat">
+            <span>Inversión prevista</span>
+            <strong id="eco-cost">0 €</strong>
+          </div>
+          <div class="eco-stat">
+            <span>Recuperaciones previstas</span>
+            <strong id="eco-recovered">0/8</strong>
+          </div>
+          <div class="eco-stat">
+            <span>Porcentaje de recuperación</span>
+            <strong id="eco-percentage">0 %</strong>
+          </div>
+        </div>
+      </div>
+
+      <fieldset class="eco-lots">
+        <legend><strong>
+          Selecciona las actuaciones
+        </strong></legend>
+
+        ${lots.map(l => `
+          <label class="eco-lot">
+            <input type="checkbox"
+                   value="${l.id}">
+            <span>
+              <strong>Lote ${l.id} · ${l.cost} €</strong>
+              <br>${l.name}
+              <span class="eco-destination">
+                Destino: ${l.destination}
+              </span>
+            </span>
+          </label>
+        `).join("")}
+      </fieldset>
+
+      <div class="eco-panel">
+        <h3>Tu estrategia en cifras</h3>
+
+        <div class="eco-grid">
+          <div class="eco-stat">
+            <span>Necesidades prioritarias</span>
+            <strong id="eco-priority">0/3</strong>
+          </div>
+          <div class="eco-stat">
+            <span>Necesidades complementarias</span>
+            <strong id="eco-extra">0/2</strong>
+          </div>
+          <div class="eco-stat">
+            <span>Recuperaciones aplazadas</span>
+            <strong id="eco-postponed">8</strong>
+          </div>
+          <div class="eco-stat">
+            <span>RAEE destinados a gestión</span>
+            <strong id="eco-raee">0/1</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="eco-feedback"
+           id="eco-feedback"
+           role="status"
+           aria-live="polite">
+      </div>
+
+      <button type="button" class="eco-reset"
+              id="eco-reset">
+        Reiniciar decisiones
+      </button>
+    `;
+
+    const boxes = Array.from(
+      root.querySelectorAll('input[type="checkbox"]')
+    );
+
+    function update() {
+      const r = calculate();
+
+      const put = (id, value) => {
+        root.querySelector("#" + id).textContent = value;
+      };
+
+      put("eco-cost", r.cost + " €");
+      put("eco-remaining", r.remaining + " €");
+      put("eco-recovered", r.recovered + "/8");
+      put("eco-percentage",
+        r.percentage.toLocaleString("es-ES") + " %");
+      put("eco-priority", r.priority + "/3");
+      put("eco-extra", r.extra + "/2");
+      put("eco-postponed", r.postponed);
+      put("eco-raee", r.raee ? "1/1" : "0/1");
+
+      root.querySelector("#eco-remaining")
+        .classList.toggle("eco-over", r.remaining < 0);
+
+      const messages = [];
+
+      if (r.remaining < 0) {
+        messages.push(
+          "Superas el presupuesto en " +
+          Math.abs(r.remaining) + " €."
+        );
+      }
+
+      if (r.priority < 3) {
+        messages.push(
+          "Quedan " + (3 - r.priority) +
+          " necesidades prioritarias sin atender."
+        );
+      }
+
+      if (!r.raee) {
+        messages.push(
+          "Recuerda gestionar el portátil irrecuperable " +
+          "mediante una recogida autorizada."
+        );
+      }
+
+      if (r.valid) {
+        messages.push(
+          "¡Tu estrategia cumple las condiciones del reto! " +
+          "Respeta el presupuesto, atiende las prioridades " +
+          "y contempla la gestión responsable del portátil averiado.",
+          "Reflexiona sobre las necesidades complementarias " +
+          "y mantén las condiciones de seguridad y uso autorizado."
+        );
+      } else {
+        messages.push(
+          "Revisa tus decisiones. Los resultados son provisionales."
+        );
+      }
+
+      if (!storageAvailable) {
+        messages.push(
+          "El navegador no permite conservar las decisiones " +
+          "al cambiar de página."
+        );
+      }
+
+      root.querySelector("#eco-feedback").textContent =
+        (r.valid ? "Estrategia viable. " :
+                   "Estrategia pendiente de revisión. ") +
+        messages.join(" ") +
+        " Saldo: " + r.remaining + " euros. " +
+        "Recuperaciones previstas: " + r.recovered + " de 8.";
+    }
+
+    boxes.forEach(box => {
+      box.checked = selected.includes(box.value);
+
+      box.addEventListener("change", function () {
+        selected = boxes.filter(b => b.checked)
+                        .map(b => b.value);
+        save();
+        update();
+      });
+    });
+
+    root.querySelector("#eco-reset")
+      .addEventListener("click", function () {
+        selected = [];
+        boxes.forEach(box => box.checked = false);
+        save();
+        update();
+      });
+
+    update();
+  }
+
+
+  function renderReview() {
+    const root = document.getElementById(
+      "ecotech-revision"
+    );
+
+    if (!root || root.dataset.ready) return;
+    root.dataset.ready = "true";
+
+    load();
+
+    if (!storageAvailable) {
+      root.textContent =
+        "No se han podido recuperar las decisiones. " +
+        "Regresa al simulador y revisa tu estrategia.";
+      return;
+    }
+
+    const r = calculate();
+
+    const devices = {
+      A: "2 portátiles",
+      B: "2 ordenadores",
+      C: "2 móviles",
+      D: "1 móvil",
+      E: "1 tablet",
+      F: "1 portátil"
+    };
+
+    const states = {
+      A: "Vida extra",
+      B: "Nueva oportunidad",
+      C: "Vida extra",
+      D: "Nueva oportunidad",
+      E: "Vida extra",
+      F: "Fin de vida responsable"
+    };
+
+    const stats = [
+      ["Inversión prevista", r.cost + " €"],
+      ["Presupuesto restante", r.remaining + " €"],
+      ["Recuperaciones previstas", r.recovered + "/8"],
+      ["Porcentaje de recuperación",
+        r.percentage.toLocaleString("es-ES") + " %"],
+      ["Necesidades prioritarias", r.priority + "/3"],
+      ["Necesidades complementarias", r.extra + "/2"],
+      ["Recuperaciones aplazadas", r.postponed],
+      ["RAEE destinados a gestión", r.raee ? "1/1" : "0/1"]
+    ];
+
+    const messages = [];
+
+    if (r.remaining < 0) {
+      messages.push(
+        "Debes reducir la inversión en al menos " +
+        Math.abs(r.remaining) + " €."
+      );
+    }
+
+    if (r.priority < 3) {
+      messages.push(
+        "Todavía quedan necesidades prioritarias sin atender."
+      );
+    }
+
+    if (!r.raee) {
+      messages.push(
+        "Debes contemplar la gestión autorizada " +
+        "del portátil irrecuperable."
+      );
+    }
+
+    if (r.valid) {
+      messages.push(
+        "Tu propuesta respeta el presupuesto, " +
+        "atiende las tres necesidades prioritarias " +
+        "y contempla la gestión responsable del portátil averiado."
+      );
+    }
+
+    if (!selected.includes("E")) {
+      messages.push(
+        "La necesidad de accesibilidad digital queda pendiente. " +
+        "Valora si otra estrategia permitiría atenderla."
+      );
+    }
+
+    if (!selected.includes("C")) {
+      messages.push(
+        "El banco de móviles educativos queda pendiente."
+      );
+    }
+
+    root.innerHTML = `
+      <div class="eco-panel">
+        <h2>Resultados de tu estrategia</h2>
+
+        <div class="eco-grid">
+          ${stats.map(s => `
+            <div class="eco-stat">
+              <span>${s[0]}</span>
+              <strong>${s[1]}</strong>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+
+      <h3>El destino de los dispositivos</h3>
+
+      ${lots.map(l => {
+        const active = selected.includes(l.id);
+
+        const status = active
+          ? states[l.id]
+          : l.id === "F"
+            ? "Gestión responsable pendiente"
+            : "Recuperación aplazada";
+
+        return `
+          <div class="eco-lot"
+               style="cursor:default">
+            <div>
+              <strong>
+                Lote ${l.id} · ${devices[l.id]}
+              </strong>
+              <p>${status}</p>
+              <span class="eco-destination">
+                ${active
+                  ? "Destino previsto: " + l.destination
+                  : "Actuación pendiente"}
+              </span>
+            </div>
+          </div>
+        `;
+      }).join("")}
+
+      <div class="eco-feedback">
+        <strong>
+          ${r.valid
+            ? "Estrategia viable"
+            : "Estrategia pendiente de revisión"}
+        </strong>
+
+        ${messages.map(m => `<p>${m}</p>`).join("")}
+
+        <p>Recuerda respetar las condiciones de seguridad,
+        accesibilidad y uso autorizado de los equipos.</p>
+
+        <p>Puedes pulsar «Anterior» para modificar tus
+        decisiones en el simulador.</p>
+      </div>
+
+      <p><em>Todos los resultados corresponden a
+      una simulación educativa. No representan
+      recuperaciones ni impactos ambientales reales.</em></p>
+    `;
+  }
+
+
+  function renderFinal() {
+    const root = document.getElementById(
+      "ecotech-final"
+    );
+
+    if (!root || root.dataset.ready) return;
+    root.dataset.ready = "true";
+
+    load();
+
+    if (!storageAvailable) {
+      root.textContent =
+        "No se han podido recuperar tus decisiones. " +
+        "Regresa al simulador para revisar tu estrategia.";
+      return;
+    }
+
+    const r = calculate();
+
+    const stats = [
+      ["Dispositivos recuperables seleccionados",
+        r.recovered + "/8"],
+      ["Porcentaje de recuperación previsto",
+        r.percentage.toLocaleString("es-ES") + " %"],
+      ["Necesidades atendidas según el plan",
+        (r.priority + r.extra) + "/5"],
+      ["Presupuesto restante",
+        r.remaining + " €"],
+      ["Recuperaciones aplazadas",
+        r.postponed],
+      ["RAEE destinados a gestión",
+        r.raee ? "1/1" : "0/1"]
+    ];
+
+    const destinations = lots
+      .filter(l => selected.includes(l.id))
+      .map(l => `
+        <li>
+          <strong>Lote ${l.id}:</strong>
+          ${l.destination}
+        </li>
+      `).join("");
+
+    root.innerHTML = `
+      <div class="eco-panel">
+        <h2>Tu contribución al planeta</h2>
+
+        <div class="eco-grid">
+          ${stats.map(s => `
+            <div class="eco-stat">
+              <span>${s[0]}</span>
+              <strong>${s[1]}</strong>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+
+      <h3>Las oportunidades que has previsto</h3>
+
+      ${destinations
+        ? "<ul>" + destinations + "</ul>"
+        : "<p>Todavía no has seleccionado actuaciones.</p>"}
+
+      <div class="eco-feedback">
+        <strong>
+          ${r.valid
+            ? "¡Estrategia viable!"
+            : "Tu estrategia necesita una revisión"}
+        </strong>
+
+        <p>
+          ${r.valid
+            ? "Has diseñado una propuesta que respeta " +
+              "el presupuesto, atiende las prioridades " +
+              "y contempla una gestión responsable."
+            : "Regresa al simulador y revisa el presupuesto, " +
+              "las necesidades prioritarias y la gestión " +
+              "del portátil irrecuperable."}
+        </p>
+
+        <p>
+          No se trata únicamente de recuperar más dispositivos,
+          sino de encontrar soluciones útiles, seguras,
+          sostenibles y accesibles.
+        </p>
+      </div>
+
+      <p><em>Estos resultados son previsiones de una
+      simulación educativa. No representan beneficios
+      ambientales o sociales medidos realmente.</em></p>
+    `;
+  }
+
+  function initializeEcoTech() {
+    render();
+    renderReview();
+    renderFinal();
+  }
+
+
+  if (document.readyState === "loading") {
+    document.addEventListener(
+      "DOMContentLoaded", initializeEcoTech
+    );
+  } else {
+    initializeEcoTech();
+  }
+})();
+</script>
+
+
+</head>
+<body class="exe-export exe-web-site">
+<script>document.body.className+=" js"</script>
+<div class="exe-content exe-export pre-js siteNav-hidden"><a href="#page-mxdtac8r-9ujd3ec2q" id="skipNav">Skip to content</a> <nav id="siteNav">
+<ul>
+<li> <a href="../index.html" class="main-node no-ch">Inicio</a>
+</li>
+<li> <a href="../html/mision-1-ciclo-de-vida.html" class="daddy">Misión 1 · Ciclo de vida</a>
+<ul class="other-section">
+<li> <a href="../html/la-otra-cara-de-la-tecnologia.html" class="no-ch">La otra cara de la tecnología</a>
+</li>
+<li> <a href="../html/necesito-otro-movil.html" class="no-ch">¿Necesito otro móvil?</a>
+</li>
+</ul>
+</li>
+<li class="current-page-parent"> <a href="../html/mision-2-reparar-o-sustituir.html" class="daddy">Misión 2 · Reparar o sustituir</a>
+<ul class="other-section">
+<li class="active"> <a href="../html/disenado-para-durar.html" class="active no-ch">Diseñado para durar</a>
+</li>
+<li> <a href="../html/decide-su-destino.html" class="no-ch">Decide su destino</a>
+</li>
+</ul>
+</li>
+<li> <a href="../html/mision-3-tecnologia-para-todos.html" class="daddy">Misión 3 · Tecnología para todos</a>
+<ul class="other-section">
+<li> <a href="../html/detecta-las-necesidades.html" class="no-ch">Detecta las necesidades</a>
+</li>
+<li> <a href="../html/encuentra-un-nuevo-proposito.html" class="no-ch">Encuentra un nuevo propósito</a>
+</li>
+</ul>
+</li>
+<li> <a href="../html/mision-4-instituto-circular.html" class="daddy">Misión 4 · Instituto circular</a>
+<ul class="other-section">
+<li> <a href="../html/revisa-tu-estrategia.html" class="no-ch">Revisa tu estrategia</a>
+</li>
+</ul>
+</li>
+<li> <a href="../html/tu-contribucion-al-planeta.html" class="no-ch">Tu contribución al planeta</a>
+</li>
+</ul>
+</nav><main id="page-mxdtac8r-9ujd3ec2q" class="page"> 
+<header class="main-header"> <p class="page-counter"> <span class="page-counter-label">Página </span><span class="page-counter-content"> <strong class="page-counter-current-page">6</strong><span class="page-counter-sep">/</span><strong class="page-counter-total">13</strong></span></p>
+
+<div class="package-header"><p class="package-title">EcoTech Challenge</p>
+<p class="package-subtitle">La segunda vida de la tecnología</p></div>
+<div class="page-header"><h1 class="page-title">Diseñado para durar</h1></div>
+</header><div id="page-content-page-mxdtac8r-9ujd3ec2q" class="page-content">
+<article id="block-mxf1sxh8-ymm3tgy10" class="box">
+<header class="box-head no-icon">
+<h1 class="box-title">No todos los dispositivos se diseñan igual</h1>
+<button class="box-toggle box-toggle-on" title="Toggle content">
+<span>Toggle content</span>
+</button></header>
+<div class="box-content">
+<div id="idevice-1796755449211-563febfya" class="idevice_node text" data-idevice-path="../idevices/text/" data-idevice-type="text" data-idevice-component-type="json" data-idevice-json-data="{&quot;ideviceId&quot;:&quot;idevice-1796755449211-563febfya&quot;}">
+<div class="exe-text-template">
+    <p>¿Por qué algunos dispositivos pueden utilizarse durante muchos años y otros resultan difíciles de reparar?</p>
+<p>La respuesta está, en parte, en su diseño.</p>
+<p>Un dispositivo diseñado para durar debe tener en cuenta:</p>
+<ul>
+<li><strong>Durabilidad</strong>: materiales resistentes al desgaste y al uso diario.</li>
+<li><strong>Reparabilidad</strong>: facilidad para acceder a los componentes y sustituirlos.</li>
+<li><strong>Disponibilidad de repuestos</strong>: posibilidad de conseguir piezas compatibles.</li>
+<li><strong>Actualización</strong>: capacidad para mejorar componentes y mantener el software actualizado.</li>
+<li><strong>Accesibilidad</strong>: facilidad de utilización por personas con diferentes necesidades.</li>
+</ul>
+<p>Un buen diseño puede prolongar la vida útil de un dispositivo y reducir la necesidad de fabricar otros nuevos.</p>
+<p><strong>Lo importante no es solamente cómo funciona hoy, sino cuánto tiempo puede seguir siendo útil.</strong></p>
+</div>
+</div>
+</div>
+</article><article id="block-mxf1uqbf-iox30bryi" class="box">
+<header class="box-head no-icon">
+<h1 class="box-title">Dos portátiles, dos formas de diseñar</h1>
+<button class="box-toggle box-toggle-on" title="Toggle content">
+<span>Toggle content</span>
+</button></header>
+<div class="box-content">
+<div id="idevice-1796755533242-g1q026pdw" class="idevice_node text" data-idevice-path="../idevices/text/" data-idevice-type="text" data-idevice-component-type="json" data-idevice-json-data="{&quot;ideviceId&quot;:&quot;idevice-1796755533242-g1q026pdw&quot;}">
+<div class="exe-text-template">
+    <figure class="exe-figure position-center" style="width: 900px;"><img src="../content/resources/Comparativa de portátiles_ diseño y reparación.png" title="Dos portátiles, dos formas de diseñar" width="900" height="507" alt="Comparación de dos portátiles. El modelo 1 dispone de componentes sustituibles, carcasa desmontable y repuestos disponibles. El modelo 2 presenta componentes soldados, piezas pegadas y mayores dificultades de reparación." />
+<figcaption class="figcaption"><span class="author">Ilustración generada mediante IA (ChatGPT, OpenAI, 2026) para EcoTech Challenge</span>.</figcaption>
+</figure>
+<p><strong>Modelo 1:</strong> carcasa resistente y desmontable, componentes sustituibles, batería reemplazable, repuestos disponibles y soporte de software prolongado.</p>
+<p><strong>Modelo 2:</strong> piezas pegadas, componentes soldados, batería difícil de sustituir, escasez de repuestos y soporte de software limitado.</p>
+<p>Ambos modelos tienen prestaciones similares, pero presentan diferentes posibilidades de mantenimiento y reparación.</p>
+</div>
+</div>
+</div>
+</article><article id="block-mxf209hk-6rmzsfh52" class="box">
+<header class="box-head no-icon">
+<h1 class="box-title">Reto 4 · Elige un diseño sostenible</h1>
+<button class="box-toggle box-toggle-on" title="Toggle content">
+<span>Toggle content</span>
+</button></header>
+<div class="box-content">
+<div id="idevice-1796755791367-9jc4ftzp5" class="idevice_node form" data-idevice-path="../idevices/form/" data-idevice-type="form" data-idevice-component-type="json" data-idevice-json-data="{&quot;ideviceId&quot;:&quot;idevice-1796755791367-9jc4ftzp5&quot;,&quot;evaluation&quot;:false,&quot;evaluationID&quot;:&quot;1e0a4e6a-abec-4ed3-9043-90e95a5fa9ed&quot;,&quot;passScoreMode&quot;:&quot;global&quot;,&quot;passScoreCustom&quot;:5,&quot;repeatActivity&quot;:true,&quot;isScorm&quot;:0,&quot;textButtonScorm&quot;:&quot;Guardar la puntuación&quot;,&quot;weighted&quot;:100,&quot;msgs&quot;:{&quot;msgScoreScorm&quot;:&quot;La puntuación no se puede guardar porque esta página no forma parte  de un paquete SCORM.&quot;,&quot;msgYouScore&quot;:&quot;Tu puntuación es&quot;,&quot;msgEndGameScore&quot;:&quot;Comience la partida antes de guardar la puntuación.&quot;,&quot;msgScore&quot;:&quot;Puntuación&quot;,&quot;msgWeight&quot;:&quot;Peso&quot;,&quot;msgYouLastScore&quot;:&quot;La última puntuación guardada es&quot;,&quot;msgOnlySaveScore&quot;:&quot;¡Solo puede guardar la puntuación una vez!&quot;,&quot;msgOnlySave&quot;:&quot;Solo puede guardar una vez&quot;,&quot;msgOnlySaveAuto&quot;:&quot;Su puntuación se guardará después de cada pregunta. Solo puede jugar una vez.&quot;,&quot;msgSaveAuto&quot;:&quot;Su puntuación se guardará automáticamente después de cada pregunta.&quot;,&quot;msgSeveralScore&quot;:&quot;Puede guardar la puntuación tantas veces como quiera&quot;,&quot;msgPlaySeveralTimes&quot;:&quot;Puede realizar esta actividad cuantas veces quiera&quot;,&quot;msgActityComply&quot;:&quot;Ya ha realizado esta actividad.&quot;,&quot;msgUncompletedActivity&quot;:&quot;Actividad no completada&quot;,&quot;msgSuccessfulActivity&quot;:&quot;Actividad superada. Puntuación: %s&quot;,&quot;msgUnsuccessfulActivity&quot;:&quot;Actividad no superada. Puntuación: %s&quot;,&quot;msgPassScore&quot;:&quot;Puntuación mínima necesaria para aprobar esta actividad: %s&quot;,&quot;msgTypeGame&quot;:&quot;Formulario&quot;,&quot;msgStartGame&quot;:&quot;Pulsa aquí para empezar&quot;,&quot;msgTime&quot;:&quot;Tiempo por pregunta&quot;,&quot;msgSaveScore&quot;:&quot;Guardar la puntuación&quot;,&quot;msgResult&quot;:&quot;Resultado&quot;,&quot;msgCheck&quot;:&quot;Comprobar&quot;,&quot;msgReset&quot;:&quot;Reiniciar&quot;,&quot;msgShowAnswers&quot;:&quot;Mostrar respuestas&quot;,&quot;msgTestResultPass&quot;:&quot;¡Felicidades! Has pasado la prueba&quot;,&quot;msgTestResultNotPass&quot;:&quot;Lo siento. Has fallado la prueba&quot;,&quot;msgTrueFalseHelp&quot;:&quot;Di si la afirmación es verdadera o falsa&quot;,&quot;msgDropdownHelp&quot;:&quot;Elige la respuesta correcta entre las opciones propuestas&quot;,&quot;msgFillHelp&quot;:&quot;Rellena los espacios en blanco con la palabra apropiada&quot;,&quot;msgSingleSelectionHelp&quot;:&quot;Opción múltiple con solo una respuesta correcta&quot;,&quot;msgMultipleSelectionHelp&quot;:&quot;Opción múltiple con varias respuestas correctas&quot;,&quot;msgPlayStart&quot;:&quot;Pulsa aquí para empezar&quot;,&quot;msgTrue&quot;:&quot;Verdadero&quot;,&quot;msgFalse&quot;:&quot;Falso&quot;,&quot;msgNext&quot;:&quot;Siguiente&quot;,&quot;msgPrevious&quot;:&quot;Anterior&quot;,&quot;msgSuggestion&quot;:&quot;Sugerencia&quot;,&quot;msgOk&quot;:&quot;Correcto&quot;,&quot;msgKO&quot;:&quot;Incorrecto&quot;,&quot;msgHide&quot;:&quot;Ocultar&quot;},&quot;id&quot;:&quot;idevice-1796755791367-9jc4ftzp5&quot;,&quot;questionsRandom&quot;:false,&quot;percentageQuestions&quot;:&quot;100&quot;,&quot;time&quot;:&quot;0&quot;,&quot;eXeFormInstructions&quot;:&quot;&quot;,&quot;questionsData&quot;:[{&quot;id&quot;:&quot;1796755863801-40YKO&quot;,&quot;activityType&quot;:&quot;selection&quot;,&quot;baseText&quot;:&quot;&lt;h3&gt;&lt;strong&gt;Pregunta 1 — Diseñado para durar&lt;/strong&gt;&lt;/h3&gt;\n&lt;p&gt;Si ambos portátiles tienen prestaciones similares, ¿cuál elegirías para un instituto que quiere reducir sus residuos electrónicos a largo plazo?&lt;/p&gt;&quot;,&quot;feedbackRight&quot;:&quot;El modelo 1 permite sustituir componentes y facilita las reparaciones. Estas características pueden prolongar su vida útil y reducir la necesidad de reemplazarlo.&quot;,&quot;feedbackWrong&quot;:&quot;Imagina que dentro de unos años falla la batería. ¿En cuál de los dos modelos sería más sencillo solucionar el problema sin sustituir todo el dispositivo?&quot;,&quot;suggestion&quot;:&quot;&quot;,&quot;wrongAnswersValue&quot;:&quot;&quot;,&quot;selectionType&quot;:&quot;single&quot;,&quot;answers&quot;:[{&quot;0&quot;:true,&quot;1&quot;:&quot;Modelo 1, por su facilidad de mantenimiento y reparación.&quot;},{&quot;0&quot;:false,&quot;1&quot;:&quot;Modelo 2, porque sus componentes están soldados.&quot;},{&quot;0&quot;:false,&quot;1&quot;:&quot;Cualquiera, porque el diseño no influye en la vida útil.&quot;}],&quot;answer&quot;:&quot;1&quot;,&quot;capitalization&quot;:false,&quot;strict&quot;:false,&quot;order&quot;:0,&quot;customScore&quot;:1,&quot;time&quot;:0},{&quot;id&quot;:&quot;1796755889717-GFHV9&quot;,&quot;activityType&quot;:&quot;selection&quot;,&quot;baseText&quot;:&quot;&lt;h3&gt;&lt;strong&gt;Pregunta 2 — Materiales y sostenibilidad&lt;/strong&gt;&lt;/h3&gt;\n&lt;p&gt;¿Qué característica de los materiales de una carcasa puede contribuir a prolongar la vida útil de un portátil?&lt;/p&gt;&quot;,&quot;feedbackRight&quot;:&quot;Los materiales resistentes y un diseño que facilite las reparaciones pueden reducir el deterioro prematuro y prolongar la vida útil del dispositivo.&quot;,&quot;feedbackWrong&quot;:&quot;Piensa en cómo afectan los golpes, el desgaste y las reparaciones a un dispositivo que se utiliza diariamente.&quot;,&quot;suggestion&quot;:&quot;&quot;,&quot;wrongAnswersValue&quot;:&quot;&quot;,&quot;selectionType&quot;:&quot;single&quot;,&quot;answers&quot;:[{&quot;0&quot;:false,&quot;1&quot;:&quot;Que tengan un color llamativo.&quot;},{&quot;0&quot;:false,&quot;1&quot;:&quot;Que se deterioren fácilmente con el uso.&quot;},{&quot;0&quot;:true,&quot;1&quot;:&quot;Que sean resistentes al desgaste y permitan realizar reparaciones.&quot;}],&quot;answer&quot;:&quot;1&quot;,&quot;capitalization&quot;:false,&quot;strict&quot;:false,&quot;order&quot;:0,&quot;customScore&quot;:1,&quot;time&quot;:0}],&quot;addBtnAnswers&quot;:true,&quot;eXeIdeviceTextAfter&quot;:&quot;&quot;,&quot;showSlider&quot;:false}" data-idevice-template="form.html">
+<div class="exe-form-container">
+  <div class="game-evaluation-ids js-hidden" data-id="idevice-1796755791367-9jc4ftzp5" data-evaluationb="false" data-evaluationid="1e0a4e6a-abec-4ed3-9043-90e95a5fa9ed"></div>
+            <div id="frmMainContainer-idevice-1796755791367-9jc4ftzp5" class="form-IDevice" data-id="idevice-1796755791367-9jc4ftzp5">
+                <div class="form-Data js-hidden">{}</div>
+                
+                <div class="FRMP-GameScoreBoard" style="display:none;">
+                    <div>
+                        <strong><span class="sr-av">Tiempo por pregunta:</span></strong>
+                        <span id="frmPTime-idevice-1796755791367-9jc4ftzp5">00:00</span>
+                    </div>
+                </div>
+                <div class="FRMP-StartGame" id="frmStartGameDiv-idevice-1796755791367-9jc4ftzp5" style="display:none;">
+                      <button  id="frmStartGame-idevice-1796755791367-9jc4ftzp5" type="button" class="btn btn-primary">Pulsa aquí para empezar</button>
+                </div>
+                <div class="form-body" id="frmBody-idevice-1796755791367-9jc4ftzp5" style="display:block;">
+                    <div class="FRMP-Questions">
+                        <div id="form-questions-idevice-1796755791367-9jc4ftzp5" > </div>
+                        <div id="frmCover-idevice-1796755791367-9jc4ftzp5" class="FRMP-Cover"> </div>
+                    </div>
+                    <div id="resultsContainer-idevice-1796755791367-9jc4ftzp5" class="form-results-container inline">
+                        <div id="form-score-idevice-1796755791367-9jc4ftzp5" class="score-text">Puntuación.</div>
+                        <div id="form-result-test-idevice-1796755791367-9jc4ftzp5" class="score-text phrase-score"></div>
+                    </div>
+                    <div class="form-buttons-container inline">
+                        <input id="form-button-check-idevice-1796755791367-9jc4ftzp5" class="btn btn-primary" type="button" value="Comprobar"
+                            data-id="idevice-1796755791367-9jc4ftzp5" />
+                        <input id="form-button-reset-idevice-1796755791367-9jc4ftzp5" type="button" value="Reiniciar"
+                            data-id="idevice-1796755791367-9jc4ftzp5" class="btn btn-primary"  style="display:none" />
+                        <input id="form-button-show-answers-idevice-1796755791367-9jc4ftzp5" class="btn btn-primary" type="button" value="Mostrar respuestas"
+                            data-id="idevice-1796755791367-9jc4ftzp5" style="display: " />
+
+                    </div>
+                </div>
+                <div class="Games-BottonContainer d-flex align-items-center justify-content-end mx-auto p-0 w-100"></div>
+                
+            </div>
+            <div class="questionsMedia" style="display:none"></div>
+            
+</div>
+</div>
+</div>
+</article>
+</div></main><div class="nav-buttons">
+<a href="../html/mision-2-reparar-o-sustituir.html" title="Anterior" class="nav-button nav-button-left"><span>Anterior</span></a>
+<a href="../html/decide-su-destino.html" title="Siguiente" class="nav-button nav-button-right"><span>Siguiente</span></a>
+</div>
+<footer id="siteFooter"><div id="siteFooterContent"> <div id="packageLicense" class="cc cc-by-nc-sa"> <p> <span class="license-label">Licencia: </span><a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" class="license">Creative Commons: Reconocimiento - no comercial - compartir igual 4.0</a></p>
+</div>
+</div></footer>
+</div>
+<p id="made-with-eXe"> <a href="https://exelearning.net/" target="_blank" rel="noopener"> <span>Creado con eXeLearning <span>(Ventana nueva)</span></span></a></p>
+</body>
+</html>
